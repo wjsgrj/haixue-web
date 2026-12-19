@@ -14,14 +14,16 @@ const PALETTE = ["#55d8d4", "#6fc0ff", "#8e9eff", "#c298ff", "#ff8eb6", "#ffa56e
 // In that mode every request is relative to the deployment directory so a
 // GitHub Pages project site (/repository-name/) works without rewrites.
 const STATIC_MODE = document.querySelector('meta[name="haixue-mode"]')?.content === "static";
+function publicCdnBase() {
+  return /\.github\.io$/i.test(location.hostname) ? (window.__HAIXUE_PUBLIC_CDN__ || "") : "";
+}
 function mediaUrl(rel) {
   if (STATIC_MODE) {
     const relative = (window.__HAIXUE_MEDIA__ || {})[rel] || "";
     // Public HTTPS mirror: content-addressed images are available through the
     // fast jsDelivr copy of the same public GitHub repository. Preview and
     // custom/self-hosted pages keep reading their own origin.
-    const cdn = /\.github\.io$/i.test(location.hostname) && window.__HAIXUE_PUBLIC_CDN__;
-    return (cdn || "") + relative;
+    return publicCdnBase() + relative;
   }
   return "/media?p=" + encodeURIComponent(rel);
 }
@@ -320,6 +322,11 @@ async function showNote(ctx) {
     </aside>
   </div>`);
   const article = $("#article");
+  // Exported note HTML contains relative media/… paths so the same snapshot
+  // works on any static host. On the public GitHub Pages mirror, resolve those
+  // content-addressed images through the faster CDN of the same public repo.
+  const cdnBase = publicCdnBase();
+  if (cdnBase) $$('img[src^="media/"]', article).forEach(img => { img.src = cdnBase + img.getAttribute("src"); });
   // Wrap wide tables for horizontal scrolling without changing table semantics.
   $$("table", article).forEach(t => { if (t.parentElement.classList.contains("table-wrap")) return; const w = document.createElement("div"); w.className = "table-wrap"; t.parentNode.insertBefore(w, t); w.appendChild(t); });
   $$("img", article).forEach(img => { img.loading = "lazy"; img.tabIndex = 0; img.style.cursor = "zoom-in"; });
