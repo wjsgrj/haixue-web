@@ -76,9 +76,16 @@ async function loadStaticSearchIndex() {
   if (!staticSearchLoading) {
     staticSearchLoading = (async () => {
       const manifest = await fetchJson("data/search/manifest.json");
-      // Small parallel parts avoid one slow multi-megabyte response. Each part
-      // is ordinary JSON, so this works even in browsers without gzip streams.
-      const chunks = await Promise.all(manifest.parts.map(part => fetchJson("data/search/" + part)));
+      // Small parallel gzip shards cut the corpus transfer by more than half.
+      // Some static hosts transparently decode gzip; others deliver raw bytes.
+      const fetchPart = async part => {
+        const res = await fetch("data/search/" + part);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (/gzip/i.test(res.headers.get("content-encoding") || "")) return res.json();
+        if (typeof DecompressionStream !== "function") throw new Error("当前浏览器不支持解压，请升级浏览器后重试");
+        return new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).json();
+      };
+      const chunks = await Promise.all(manifest.parts.map(fetchPart));
       const rows = chunks.flat().sort((a, b) => a.order - b.order);
       if (rows.length !== manifest.records) throw new Error("检索索引分片数量不一致，请刷新重试");
       for (const d of rows) { d.search = `${d.title} ${d.aliases.join(" ")} ${d.tags.join(" ")} ${d.plain}`.toLowerCase(); delete d.order; }
