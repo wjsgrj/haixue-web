@@ -85,7 +85,22 @@ async function loadStaticSearchIndex() {
         if (typeof DecompressionStream !== "function") throw new Error("当前浏览器不支持解压，请升级浏览器后重试");
         return new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).json();
       };
-      const chunks = await Promise.all(manifest.parts.map(fetchPart));
+      const publicCdn = /\.github\.io$/i.test(location.hostname) && manifest.cdnBase;
+      // A slow origin can serialize large responses. The content-addressed
+      // shards use jsDelivr on the public Pages host; local and custom hosts
+      // continue to use their own origin. Any CDN failure falls back to Pages.
+      const fetchPublicPart = async part => {
+        try {
+          const res = await fetch(manifest.cdnBase + part, { signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(18000) : undefined });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          if (/gzip/i.test(res.headers.get("content-encoding") || "")) return res.json();
+          if (typeof DecompressionStream !== "function") throw new Error("当前浏览器不支持解压，请升级浏览器后重试");
+          return new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).json();
+        } catch (error) {
+          return fetchPart(part);
+        }
+      };
+      const chunks = await Promise.all(manifest.parts.map(publicCdn ? fetchPublicPart : fetchPart));
       const rows = chunks.flat().sort((a, b) => a.order - b.order);
       if (rows.length !== manifest.records) throw new Error("检索索引分片数量不一致，请刷新重试");
       for (const d of rows) { d.search = `${d.title} ${d.aliases.join(" ")} ${d.tags.join(" ")} ${d.plain}`.toLowerCase(); delete d.order; }
