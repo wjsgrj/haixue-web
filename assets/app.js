@@ -44,6 +44,7 @@ const state = {
   vocabUi: { mode: "cards", q: "", index: 0, revealed: false },
   termsQ: "", knownOnlineClass: false, lastEventAt: null,
 };
+let staticSearchLoading = null;
 
 function setView(html) { $("#main").innerHTML = html; }
 function loading(label = "正在展开知识星图…") { setView(`<div class="view"><div class="loading-state">${esc(label)}</div></div>`); }
@@ -70,14 +71,32 @@ async function fetchJson(url) {
 }
 // Search runs fully in the browser against a compact exported index. The
 // ranking mirrors VaultLibrary.search so local and cloud results agree.
+async function loadStaticSearchIndex() {
+  if (state.searchIndex) return state.searchIndex;
+  if (!staticSearchLoading) {
+    staticSearchLoading = (async () => {
+      const manifest = await fetchJson("data/search/manifest.json");
+      // Small parallel parts avoid one slow multi-megabyte response. Each part
+      // is ordinary JSON, so this works even in browsers without gzip streams.
+      const chunks = await Promise.all(manifest.parts.map(part => fetchJson("data/search/" + part)));
+      const rows = chunks.flat().sort((a, b) => a.order - b.order);
+      if (rows.length !== manifest.records) throw new Error("检索索引分片数量不一致，请刷新重试");
+      for (const d of rows) { d.search = `${d.title} ${d.aliases.join(" ")} ${d.tags.join(" ")} ${d.plain}`.toLowerCase(); delete d.order; }
+      state.searchIndex = rows;
+      return rows;
+    })();
+    staticSearchLoading.catch(() => { staticSearchLoading = null; });
+  }
+  return staticSearchLoading;
+}
 async function staticSearch(q) {
   const query = String(q || "").trim().slice(0, 120);
   if (!query) return { query, count: 0, ms: 0, results: [] };
   const t0 = performance.now();
-  if (!state.searchIndex) state.searchIndex = await fetchJson("data/search-index.json");
+  const index = await loadStaticSearchIndex();
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   const results = [];
-  for (const d of state.searchIndex) {
+  for (const d of index) {
     const title = d.title.toLowerCase(), tags = d.tags.join(" ").toLowerCase(), plain = d.plain.toLowerCase();
     if (!terms.every(t => d.search.includes(t))) continue;
     let score = 0;
