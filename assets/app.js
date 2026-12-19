@@ -15,7 +15,14 @@ const PALETTE = ["#55d8d4", "#6fc0ff", "#8e9eff", "#c298ff", "#ff8eb6", "#ffa56e
 // GitHub Pages project site (/repository-name/) works without rewrites.
 const STATIC_MODE = document.querySelector('meta[name="haixue-mode"]')?.content === "static";
 function mediaUrl(rel) {
-  if (STATIC_MODE) return (window.__HAIXUE_MEDIA__ || {})[rel] || "";
+  if (STATIC_MODE) {
+    const relative = (window.__HAIXUE_MEDIA__ || {})[rel] || "";
+    // Public HTTPS mirror: content-addressed images are available through the
+    // fast jsDelivr copy of the same public GitHub repository. Preview and
+    // custom/self-hosted pages keep reading their own origin.
+    const cdn = /\.github\.io$/i.test(location.hostname) && window.__HAIXUE_PUBLIC_CDN__;
+    return (cdn || "") + relative;
+  }
   return "/media?p=" + encodeURIComponent(rel);
 }
 const MODULE_META = {
