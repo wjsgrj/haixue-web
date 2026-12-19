@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071522">
+  <meta name="haixue-mode" content="static">
+  <meta name="description" content="航海学知识库公网只读镜像：知识图谱、航海英语词卡、专业术语、课程笔记与试卷题库 OCR 校阅稿。">
+  <title>航海学 · 知识星图</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230d2a3e'/%3E%3Cpath d='M32 7l7 25-7 5-7-5z' fill='%2355d8d4'/%3E%3Cpath d='M32 57l-7-25 7-5 7 5z' fill='%239db6c6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="vendor/d3.min.js" defer></script>
+  <script src="assets/static-config.js"></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menu-btn" aria-label="打开知识模块目录" title="知识模块">☰</button>
+    <a class="brand" href="#/" aria-label="航海学知识星图首页">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#73ebe4"/><stop offset="1" stop-color="#4b9dd5"/></linearGradient></defs>
+        <circle cx="32" cy="32" r="29" fill="none" stroke="url(#lg)" stroke-width="2"/>
+        <circle cx="32" cy="32" r="23" fill="rgba(85,216,212,.06)" stroke="rgba(112,186,255,.2)" stroke-width="1"/>
+        <path d="M32 7L39 31L37.5 34L32 36L26.5 34L25 31Z" fill="url(#lg)"/>
+        <path d="M32 57L25 33L26.5 30L32 28L37.5 30L39 33Z" fill="#91b9cd" opacity=".7"/>
+        <circle cx="32" cy="32" r="3" fill="#071522" stroke="#9ff5ef" stroke-width="1.6"/>
+        <path d="M11 38c6-3 10 3 16 0s10 3 16 0 10 3 11 0" fill="none" stroke="#55d8d4" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>
+      </svg>
+      <span class="brand-name">航海学<span class="brand-sub">Knowledge Constellation</span></span>
+    </a>
+    <nav class="mainnav" id="mainnav" aria-label="主导航">
+      <a href="#/" data-nav="home"><span class="nav-ico">◈</span>总览</a>
+      <a href="#/graph" data-nav="graph"><span class="nav-ico">✺</span>知识图谱</a>
+      <a href="#/vocab" data-nav="vocab"><span class="nav-ico">Aa</span>英语词卡</a>
+      <a href="#/terms" data-nav="terms"><span class="nav-ico">§</span>专业术语</a>
+      <a href="#/search" data-nav="search"><span class="nav-ico">⌕</span>全文检索</a>
+    </nav>
+    <div class="top-actions">
+      <div class="live-pill" id="live-pill" title="知识库变更会推送到此页面"><span class="live-dot"></span><span class="live-text" id="live-text">连接中</span></div>
+      <button class="icon-btn" id="theme-btn" aria-label="切换明亮 / 深夜主题" title="切换主题">☼</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="知识模块">
+      <div class="side-label">Atlas · 航海图谱</div>
+      <a class="module-link" href="#/" data-doc-nav="home"><span class="module-dot" style="--dot:#e9f4f6"></span>星图首页<span class="count">⌂</span></a>
+      <a class="module-link" href="#/graph" data-doc-nav="graph"><span class="module-dot" style="--dot:var(--gold)"></span>知识图谱<span class="count">✺</span></a>
+      <div class="side-label" style="margin-top:24px">Knowledge · 知识模块</div>
+      <nav class="module-nav" id="module-nav" aria-label="知识模块目录"></nav>
+      <div class="side-foot">
+        <b><span style="color:var(--mint)">●</span> 只读镜像 · 实时同步</b>
+        内容源是 Obsidian 知识库。原始校阅稿中的 OCR 待核、缺页和置信度提示均原样保留，本页不替代原书。
+      </div>
+    </aside>
+    <main class="main" id="main"><div class="view"><div class="loading-state">正在展开知识星图…</div></div></main>
+  </div>
+
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="图片预览"><button class="close" aria-label="关闭图片预览">✕</button><img alt=""></div>
+  <noscript><div style="padding:40px;text-align:center">请启用 JavaScript 以浏览知识星图。所有内容均来自只读的航海学知识库。</div></noscript>
+</body>
+</html>
